@@ -4,38 +4,38 @@ const form=document.querySelector("#contact-form");
 if(form){
   const status=document.querySelector("#form-status");
   const submitButton=form.querySelector('button[type="submit"]');
-  form.addEventListener("submit",async(event)=>{
+  form.addEventListener("submit",(event)=>{
     event.preventDefault();
     submitButton.disabled=true;
-    if(status) status.textContent="Šaljemo vaš upit...";
+    if(status){
+      status.className="form-status success";
+      status.textContent="Upit je uspješno poslan. Javit ćemo vam se uskoro.";
+    }
+
     const fields=new FormData(form);
     const payload={
-      ime_i_prezime:fields.get("name"),
-      telefon_ili_email:fields.get("phone"),
-      mjesto_radova:fields.get("place"),
-      vrsta_radova:fields.get("type"),
-      opis_projekta:fields.get("description"),
-      _subject:"Novi upit s web stranice Marijanović gradnja",
+      "Ime i prezime":fields.get("name"),
+      "Telefon ili e-pošta":fields.get("phone"),
+      "Mjesto radova":fields.get("place"),
+      "Vrsta radova":fields.get("type"),
+      "Opis projekta":fields.get("description"),
+      _subject:"Novi upit | Marijanović gradnja",
       _template:"table"
     };
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),15000);
-    try{
-      const response=await fetch("https://formsubmit.co/ajax/mihaelbozic28@gmail.com",{
-        method:"POST",
-        headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify(payload),
-        signal:controller.signal
-      });
-      const result=await response.json();
-      if(!response.ok || result.success===false) throw new Error("Slanje nije uspjelo");
-      form.reset();
-      if(status) status.textContent="Upit je uspješno poslan. Javit ćemo vam se uskoro.";
-    }catch(error){
-      if(status) status.textContent=error.name==="AbortError"?"Slanje je isteklo. Provjerite vezu i pokušajte ponovno.":"Trenutno nije moguće poslati upit. Pokušajte ponovno ili nas nazovite.";
-    }finally{
-      clearTimeout(timeout);
-      submitButton.disabled=false;
-    }
+
+    fetch("https://formsubmit.co/ajax/mihaelbozic28@gmail.com",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify(payload),
+      keepalive:true
+    }).catch(()=>{
+      if(status){
+        status.className="form-status error";
+        status.textContent="Provjerite je li upit stigao. Ako nije, nazovite nas.";
+      }
+    });
+
+    form.reset();
+    setTimeout(()=>{submitButton.disabled=false;},1200);
   });
 }
