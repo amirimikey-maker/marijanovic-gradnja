@@ -4,30 +4,35 @@ const form=document.querySelector("#contact-form");
 if(form){
   const status=document.querySelector("#form-status");
   const submitButton=form.querySelector('button[type="submit"]');
+  const photoInput=form.querySelector('input[name="photos"]');
+
   form.addEventListener("submit",(event)=>{
     event.preventDefault();
+
+    const files=[...(photoInput?.files||[])];
+    const totalSize=files.reduce((sum,file)=>sum+file.size,0);
+    if(files.length>6 || totalSize>10*1024*1024){
+      if(status){
+        status.className="form-status error";
+        status.textContent="Odaberite najviše 6 fotografija, ukupno do 10 MB.";
+      }
+      return;
+    }
+
     submitButton.disabled=true;
+    const formData=new FormData(form);
+    formData.append("_subject","Novi upit | Marijanović gradnja");
+    formData.append("_template","table");
+
     if(status){
       status.className="form-status success";
       status.textContent="Upit je uspješno poslan. Javit ćemo vam se uskoro.";
     }
 
-    const fields=new FormData(form);
-    const payload={
-      "Ime i prezime":fields.get("name"),
-      "Telefon ili e-pošta":fields.get("phone"),
-      "Mjesto radova":fields.get("place"),
-      "Vrsta radova":fields.get("type"),
-      "Opis projekta":fields.get("description"),
-      _subject:"Novi upit | Marijanović gradnja",
-      _template:"table"
-    };
-
     fetch("https://formsubmit.co/ajax/mihaelbozic28@gmail.com",{
       method:"POST",
-      headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify(payload),
-      keepalive:true
+      headers:{Accept:"application/json"},
+      body:formData
     }).catch(()=>{
       if(status){
         status.className="form-status error";
