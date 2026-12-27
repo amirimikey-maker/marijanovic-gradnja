@@ -4,21 +4,7 @@ const form=document.querySelector("#contact-form");
 if(form){
   const status=document.querySelector("#form-status");
   const submitButton=form.querySelector('button[type="submit"]');
-  const photoInput=form.querySelector('input[name="photos"]');
-  const endpoint="https://formsubmit.co/mihaelbozic28@gmail.com";
-
-  form.action=endpoint;
-  form.method="POST";
-  form.enctype="multipart/form-data";
-  form.target="formsubmit-frame";
-
-  [[" _subject","Novi upit | Marijanović gradnja"],["_template","table"]].forEach(([name,value])=>{
-    const input=document.createElement("input");
-    input.type="hidden";
-    input.name=name.trim();
-    input.value=value;
-    form.appendChild(input);
-  });
+  const photoInput=form.querySelector('input[name="attachment"]');
 
   form.addEventListener("submit",(event)=>{
     event.preventDefault();
@@ -34,13 +20,30 @@ if(form){
     }
 
     submitButton.disabled=true;
+    const formData=new FormData(form);
+    formData.append("_subject","Novi upit | Marijanović gradnja");
+    formData.append("_template","table");
+
     if(status){
       status.className="form-status success";
       status.textContent="Upit je uspješno poslan. Javit ćemo vam se uskoro.";
     }
 
-    HTMLFormElement.prototype.submit.call(form);
+    fetch("https://formsubmit.co/ajax/mihaelbozic28@gmail.com",{
+      method:"POST",
+      headers:{Accept:"application/json"},
+      body:formData
+    }).catch(()=>{
+      if(status){
+        status.className="form-status error";
+        status.textContent="Provjerite je li upit stigao. Ako nije, nazovite nas.";
+      }
+    });
+
     form.reset();
-    setTimeout(()=>{submitButton.disabled=false;},1200);
+    setTimeout(()=>{
+      submitButton.disabled=false;
+      if(status) status.textContent="";
+    },10000);
   });
 }
