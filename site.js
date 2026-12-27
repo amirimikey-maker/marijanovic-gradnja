@@ -8,22 +8,33 @@ if(form){
     event.preventDefault();
     submitButton.disabled=true;
     if(status) status.textContent="Šaljemo vaš upit...";
-    const formData=new FormData(form);
-    formData.append("_subject","Novi upit s web stranice Marijanović gradnja");
-    formData.append("_template","table");
+    const fields=new FormData(form);
+    const payload={
+      ime_i_prezime:fields.get("name"),
+      telefon_ili_email:fields.get("phone"),
+      mjesto_radova:fields.get("place"),
+      vrsta_radova:fields.get("type"),
+      opis_projekta:fields.get("description"),
+      _subject:"Novi upit s web stranice Marijanović gradnja",
+      _template:"table"
+    };
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
     try{
       const response=await fetch("https://formsubmit.co/ajax/mihaelbozic28@gmail.com",{
         method:"POST",
-        headers:{Accept:"application/json"},
-        body:formData
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify(payload),
+        signal:controller.signal
       });
       const result=await response.json();
       if(!response.ok || result.success===false) throw new Error("Slanje nije uspjelo");
       form.reset();
       if(status) status.textContent="Upit je uspješno poslan. Javit ćemo vam se uskoro.";
     }catch(error){
-      if(status) status.textContent="Trenutno nije moguće poslati upit. Pokušajte ponovno ili nas nazovite.";
+      if(status) status.textContent=error.name==="AbortError"?"Slanje je isteklo. Provjerite vezu i pokušajte ponovno.":"Trenutno nije moguće poslati upit. Pokušajte ponovno ili nas nazovite.";
     }finally{
+      clearTimeout(timeout);
       submitButton.disabled=false;
     }
   });
