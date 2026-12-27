@@ -1,1 +1,3 @@
 document.querySelectorAll("[data-year]").forEach((el)=>el.textContent=new Date().getFullYear());
+const form=document.querySelector("#contact-form");
+if(form){form.addEventListener("submit",(event)=>{event.preventDefault();const data=new FormData(form);const subject=encodeURIComponent("Upit s web stranice Marijanović gradnja");const body=encodeURIComponent(["Ime i prezime: "+data.get("name"),"Telefon: "+data.get("phone"),"Mjesto: "+data.get("place"),"Vrsta radova: "+data.get("type"),"Približna kvadratura: "+data.get("area"),"Opis projekta: "+data.get("description")].join("\n"));window.location.href="mailto:ivan.marijanovic1971@gmail.com?subject="+subject+"&body="+body;});}
